@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>F1 2026 カレンダー＆ランキング</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #050816;
+      --bg-light: #0f172a;
+      --accent: #e11d48;
+      --accent-soft: rgba(225, 29, 72, 0.12);
+      --accent-border: rgba(248, 113, 113, 0.8);
+      --text: #e5e7eb;
+      --text-muted: #9ca3af;
+      --surface: #020617;
+      --border: rgba(148, 163, 184, 0.3);
+      --shadow-soft: 0 18px 40px rgba(15, 23, 42, 0.7);
+      --radius-lg: 18px;
+      --radius-pill: 999px;
+      --transition-fast: 150ms ease-out;
+      --transition-med: 220ms ease-out;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 12px 40px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #111827 0, #020617 52%, #000 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 980px;
+      background: radial-gradient(circle at top left, #111827 0, #020617 42%, #000 100%);
+      border-radius: 28px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      box-shadow: var(--shadow-soft);
+      padding: 22px 22px 24px;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(16px);
+    }
+
+    .app::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(248, 113, 113, 0.24), transparent 55%),
+        radial-gradient(circle at 90% 10%, rgba(59, 130, 246, 0.21), transparent 55%);
+      opacity: 0.35;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 16px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .title-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .pill {
+      font-size: 0.77rem;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      color: var(--text-muted);
+      background: radial-gradient(circle at 0 0, rgba(148, 163, 184, 0.3), rgba(15, 23, 42, 0.85));
+    }
+
+    .subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      max-width: 540px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(34, 197, 94, 0.6);
+      background: rgba(22, 163, 74, 0.13);
+      font-size: 0.78rem;
+      color: #bbf7d0;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.85);
+    }
+
+    .tabs {
+      display: inline-flex;
+      margin-bottom: 18px;
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.9);
+    }
+
+    .tab {
+      border: none;
+      padding: 7px 18px;
+      border-radius: var(--radius-pill);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background var(--transition-med), color var(--transition-med), transform var(--transition-fast);
+    }
+
+    .tab span.icon {
+      font-size: 0.95rem;
+    }
+
+    .tab.active {
+      background: linear-gradient(135deg, #f97316, #ec4899);
+      color: #f9fafb;
+      box-shadow: 0 10px 22px rgba(236, 72, 153, 0.5);
+      transform: translateY(-0.5px);
+    }
+
+    .tab:not(.active):hover {
+      background: rgba(31, 41, 55, 0.96);
+      color: #e5e7eb;
+    }
+
+    .content {
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: radial-gradient(circle at top, #020617 0, #020617 35%, #000 100%);
+      padding: 14px 14px 16px;
+      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.76);
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title-pill {
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 0.7rem;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      color: var(--text-muted);
+    }
+
+    .section-note {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      opacity: 0.9;
+      text-align: right;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.74rem;
+    }
+
+    .badge {
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.9);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .badge strong {
+      color: #e5e7eb;
+    }
+
+    .select-wrap {
+      position: relative;
+      min-width: 180px;
+    }
+
+    .select-wrap select {
+      width: 100%;
+      padding: 6px 26px 6px 9px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      background: rgba(15, 23, 42, 0.92);
+      color: var(--text);
+      font-size: 0.78rem;
+      appearance: none;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .select-wrap::after {
+      content: "▾";
+      position: absolute;
+      right: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .table-wrap {
+      border-radius: 14px;
+      border: 1px solid rgba(55, 65, 81, 0.85);
+      background: rgba(15, 23, 42, 0.95);
+      overflow: hidden;
+      box-shadow: 0 16px 28px rgba(15, 23, 42, 0.9);
+      position: relative;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+    }
+
+    thead {
+      background: radial-gradient(circle at top, rgba(15, 23, 42, 0.95), rgba(15, 23, 42, 1));
+      color: #d1d5db;
+    }
+
+    th, td {
+      padding: 6px 9px;
+      text-align: left;
+      border-bottom: 1px solid rgba(31, 41, 55, 0.9);
+      white-space: nowrap;
+    }
+
+    thead th {
+      font-weight: 600;
+      border-bottom-color: rgba(55, 65, 81, 1);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:nth-child(even) {
+      background: rgba(15, 23, 42, 0.96);
+    }
+
+    tbody tr:nth-child(odd) {
+      background: rgba(15, 23, 42, 0.88);
+    }
+
+    tbody tr:hover {
+      background: rgba(30, 64, 175, 0.5);
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 7px;
+      border-radius: var(--radius-pill);
+      font-size: 0.7rem;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-muted);
+    }
+
+    .chip.accent {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+      color: #fecaca;
+    }
+
+    .gp-name {
+      font-weight: 500;
+      color: #f9fafb;
+    }
+
+    .country {
+      color: var(--text-muted);
+      font-size: 0.74rem;
+    }
+
+    .footnote {
+      margin-top: 9px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .race-detail {
+      margin-top: 8px;
+      border-radius: 16px;
+      border: 1px solid rgba(55, 65, 81, 0.95);
+      background: radial-gradient(circle at top left, rgba(15, 23, 42, 1), rgba(15, 23, 42, 0.96));
+      padding: 10px 12px 10px;
+      box-shadow: 0 18px 26px rgba(15, 23, 42, 0.9);
+    }
+
+    .race-detail-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .race-detail-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .race-detail-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .race-detail-location {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .race-detail-date {
+      font-size: 0.78rem;
+      color: #bfdbfe;
+      padding: 2px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(59, 130, 246, 0.7);
+      background: rgba(15, 23, 42, 0.9);
+      white-space: nowrap;
+    }
+
+    .race-detail-sessions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .race-detail-session {
+      flex: 1 1 160px;
+      border-radius: 10px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.95);
+      padding: 6px 8px;
+      font-size: 0.75rem;
+    }
+
+    .race-detail-session-label {
+      font-weight: 600;
+      margin-bottom: 2px;
+      color: #e5e7eb;
+    }
+
+    .race-detail-session-body {
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      line-height: 1.3;
+    }
+
+    .race-detail-note {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .race-back-button {
+      margin-top: 10px;
+      margin-bottom: 6px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(148, 163, 184, 0.75);
+      background: rgba(15, 23, 42, 0.98);
+      color: #e5e7eb;
+      padding: 5px 11px;
+      font-size: 0.76rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .race-back-button span.icon {
+      font-size: 0.9rem;
+    }
+
+    .race-back-button:hover {
+      background: rgba(31, 41, 55, 0.98);
+      border-color: rgba(129, 140, 248, 0.9);
+      transform: translateY(-0.5px);
+    }
+
+    .schedule-row-selected {
+      position: relative;
+      box-shadow: 0 0 0 1px rgba(250, 250, 250, 0.06), 0 0 0 1px rgba(129, 140, 248, 0.7), 0 10px 22px rgba(59, 130, 246, 0.55);
+      z-index: 1;
+    }
+
+    tbody tr {
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 720px) {
+      .app {
+        padding: 18px 14px 20px;
+        border-radius: 22px;
+      }
+      header {
+        align-items: flex-start;
+      }
+      h1 {
+        font-size: 1.25rem;
+        flex-wrap: wrap;
+      }
+      .subtitle {
+        font-size: 0.78rem;
+      }
+      .status-badge {
+        align-self: flex-start;
+      }
+      th, td {
+        padding: 6px;
+      }
+      .badge-row {
+        width: 100%;
+        justify-content: space-between;
+      }
+    }
+
+    @media (max-width: 520px) {
+      body {
+        padding: 12px 8px 22px;
+      }
+      .tabs {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .tab {
+        flex: 1;
+        justify-content: center;
+        padding-inline: 10px;
+      }
+      .section-note {
+        width: 100%;
+        text-align: left;
+      }
+      table {
+        font-size: 0.74rem;
+      }
+      .country {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="title-block">
+        <div class="title-row">
+          <h1>
+            F1 2026
+            <span class="pill">Calendar & Standings Viewer</span>
+          </h1>
+        </div>
+        <div class="subtitle">
+          2026年シーズンのF1グランプリ日程と、開幕戦終了時点のサンプルランキングを一画面で確認できます。
+          実際の最新情報は公式サイトもあわせてご確認ください。
+        </div>
+      </div>
+      <div class="status-badge">
+        <span class="status-dot"></span>
+        インターネット不要・1ファイルで動作
+      </div>
+    </header>
+
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-target="schedule">
+        <span class="icon">🗓</span>
+        <span>レース日程</span>
+      </button>
+      <button class="tab" data-target="standings">
+        <span class="icon">🏁</span>
+        <span>ランキング</span>
+      </button>
+    </div>
+
+    <!-- レース日程 -->
+    <section class="content" id="schedule-section">
+      <div class="section-header">
+        <div class="section-title">
+          2026 Race Calendar
+          <span class="section-title-pill">全24戦・公式カレンダー準拠</span>
+        </div>
+        <div class="section-note">
+          日付はFIA発表の2026年シーズンカレンダー（現時点）にもとづきます。
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <div class="badge-row">
+          <div class="badge">
+            シーズン:
+            <strong>2026</strong>
+          </div>
+          <div class="badge">
+            グランプリ数:
+            <strong id="race-count">24</strong>
+          </div>
+          <div class="badge">
+            開幕:
+            <strong>オーストラリア (3月)</strong>
+          </div>
+          <div class="badge">
+            最終戦:
+            <strong>アブダビ (12月)</strong>
+          </div>
+        </div>
+      </div>
+
+      <button class="race-back-button hidden" id="race-detail-back">
+        <span class="icon">←</span>
+        <span>レース一覧に戻る</span>
+      </button>
+
+      <div class="table-wrap" id="schedule-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>グランプリ</th>
+              <th>国・開催地</th>
+              <th>日程 (2026年)</th>
+            </tr>
+          </thead>
+          <tbody id="schedule-body"></tbody>
+        </table>
+      </div>
+
+      <div class="race-detail hidden" id="race-detail">
+        <div class="race-detail-header">
+          <div class="race-detail-main">
+            <div class="race-detail-title" id="race-detail-title"></div>
+            <div class="race-detail-location" id="race-detail-location"></div>
+          </div>
+          <div class="race-detail-date" id="race-detail-date"></div>
+        </div>
+        <div class="race-detail-sessions" id="race-detail-sessions"></div>
+        <div class="race-detail-note">
+          ※ セッション構成は一般的な週末フォーマットのイメージです。正式なタイムテーブル・開始時刻は各グランプリの公式情報を確認してください。
+        </div>
+      </div>
+
+      <div class="footnote">
+        ※サーキット名などの詳細は簡略化しています。正式名称・タイムテーブルは
+        <a href="https://www.formula1.com/en/racing/2026.html" target="_blank" rel="noopener noreferrer" style="color:#93c5fd;text-decoration:none;border-bottom:1px dotted #60a5fa;">
+          公式サイト
+        </a>で確認できます。
+      </div>
+    </section>
+
+    <!-- ランキング -->
+    <section class="content hidden" id="standings-section">
+      <div class="section-header">
+        <div class="section-title">
+          Standings Snapshot
+          <span class="section-title-pill">開幕戦後の例示ランキング</span>
+        </div>
+        <div class="section-note">
+          2026年オーストラリアGP終了時点のイメージとして、上位のみ静的に記載しています。
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <div class="badge-row">
+          <div class="badge">
+            ランキング種別:
+            <strong id="standings-type-label">ドライバー</strong>
+          </div>
+          <div class="badge">
+            対象: <strong>2026 開幕戦後</strong>
+          </div>
+        </div>
+
+        <div class="select-wrap">
+          <select id="standings-type">
+            <option value="drivers">ドライバーズランキング</option>
+            <option value="constructors">コンストラクターズランキング</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap" id="drivers-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Pos</th>
+              <th>ドライバー</th>
+              <th>チーム</th>
+              <th>ポイント</th>
+            </tr>
+          </thead>
+          <tbody id="drivers-body"></tbody>
+        </table>
+      </div>
+
+      <div class="table-wrap hidden" id="constructors-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Pos</th>
+              <th>コンストラクター</th>
+              <th>ポイント</th>
+            </tr>
+          </thead>
+          <tbody id="constructors-body"></tbody>
+        </table>
+      </div>
+
+      <div class="footnote">
+        ※ここで表示しているポイント・順位は簡略化したサンプルです。  
+        実際の最新ランキングは
+        <a href="https://www.formula1.com/en/results.html/2026/drivers.html" target="_blank" rel="noopener noreferrer" style="color:#93c5fd;text-decoration:none;border-bottom:1px dotted #60a5fa;">
+          ドライバーズ
+        </a>
+        /
+        <a href="https://www.formula1.com/en/results.html/2026/team.html" target="_blank" rel="noopener noreferrer" style="color:#93c5fd;text-decoration:none;border-bottom:1px dotted #60a5fa;">
+          コンストラクターズ
+        </a>
+        の公式結果も参照してください。
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // --- データ定義 -------------------------------------------------------
+    const races2026 = [
+      {
+        round: 1,
+        grandPrix: "Australian Grand Prix",
+        country: "オーストラリア / メルボルン",
+        dateRange: "3月6日〜8日",
+        sessions: [
+          { label: "金曜 FP1", body: "3月6日 (金) 13:30〜14:30 ※現地時間・暫定" },
+          { label: "金曜 FP2", body: "3月6日 (金) 17:00〜18:00 ※現地時間・暫定" },
+          { label: "土曜 FP3", body: "3月7日 (土) 13:30〜14:30 ※現地時間・暫定" },
+          { label: "土曜 予選", body: "3月7日 (土) 17:00〜18:00 ※現地時間・暫定" },
+          { label: "日曜 決勝", body: "3月8日 (日) 15:00〜17:00 ※現地時間・暫定" }
+        ]
+      },
+      {
+        round: 2,
+        grandPrix: "Chinese Grand Prix",
+        country: "中国 / 上海",
+        dateRange: "3月13日〜15日",
+        sessions: [
+          { label: "金曜 FP1", body: "3月13日 (金) 11:30〜12:30 ※現地時間・暫定" },
+          { label: "金曜 FP2", body: "3月13日 (金) 15:00〜16:00 ※現地時間・暫定" },
+          { label: "土曜 FP3", body: "3月14日 (土) 11:30〜12:30 ※現地時間・暫定" },
+          { label: "土曜 予選", body: "3月14日 (土) 15:00〜16:00 ※現地時間・暫定" },
+          { label: "日曜 決勝", body: "3月15日 (日) 15:00〜17:00 ※現地時間・暫定" }
+        ]
+      },
+      {
+        round: 3,
+        grandPrix: "Japanese Grand Prix",
+        country: "日本 / 鈴鹿",
+        dateRange: "3月27日〜29日",
+        sessions: [
+          { label: "金曜 FP1", body: "3月27日 (金) 11:30〜12:30 ※日本時間・暫定" },
+          { label: "金曜 FP2", body: "3月27日 (金) 15:00〜16:00 ※日本時間・暫定" },
+          { label: "土曜 FP3", body: "3月28日 (土) 11:30〜12:30 ※日本時間・暫定" },
+          { label: "土曜 予選", body: "3月28日 (土) 15:00〜16:00 ※日本時間・暫定" },
+          { label: "日曜 決勝", body: "3月29日 (日) 14:00〜16:00 ※日本時間・暫定" }
+        ]
+      },
+      {
+        round: 4,
+        grandPrix: "Bahrain Grand Prix",
+        country: "バーレーン / サヒール",
+        dateRange: "4月10日〜12日",
+        sessions: [
+          { label: "金曜 FP1", body: "4月10日 (金) 14:30〜15:30 ※現地時間・暫定" },
+          { label: "金曜 FP2", body: "4月10日 (金) 18:00〜19:00 ※現地時間・暫定" },
+          { label: "土曜 FP3", body: "4月11日 (土) 15:30〜16:30 ※現地時間・暫定" },
+          { label: "土曜 予選", body: "4月11日 (土) 19:00〜20:00 ※現地時間・暫定" },
+          { label: "日曜 決勝", body: "4月12日 (日) 18:00〜20:00 ※現地時間・暫定" }
+        ]
+      },
+      {
+        round: 5,
+        grandPrix: "Saudi Arabian Grand Prix",
+        country: "サウジアラビア / ジッダ",
+        dateRange: "4月17日〜19日",
+        sessions: [
+          { label: "金曜 FP1", body: "4月17日 (金) 16:30〜17:30 ※現地時間・暫定" },
+          { label: "金曜 FP2", body: "4月17日 (金) 20:00〜21:00 ※現地時間・暫定" },
+          { label: "土曜 FP3", body: "4月18日 (土) 16:30〜17:30 ※現地時間・暫定" },
+          { label: "土曜 予選", body: "4月18日 (土) 20:00〜21:00 ※現地時間・暫定" },
+          { label: "日曜 決勝", body: "4月19日 (日) 20:00〜22:00 ※現地時間・暫定" }
+        ]
+      },
+      {
+        round: 6,
+        grandPrix: "Miami Grand Prix",
+        country: "アメリカ / マイアミ",
+        dateRange: "5月1日〜3日",
+        sessions: [
+          { label: "金曜 FP1", body: "5月1日 (金) 13:30〜14:30 ※現地時間・暫定" },
+          { label: "金曜 FP2", body: "5月1日 (金) 17:00〜18:00 ※現地時間・暫定" },
+          { label: "土曜 FP3", body: "5月2日 (土) 12:30〜13:30 ※現地時間・暫定" },
+          { label: "土曜 予選", body: "5月2日 (土) 16:00〜17:00 ※現地時間・暫定" },
+          { label: "日曜 決勝", body: "5月3日 (日) 15:00〜17:00 ※現地時間・暫定" }
+        ]
+      },
+      {
+        round: 7,
+        grandPrix: "Canadian Grand Prix",
+        country: "カナダ / モントリオール",
+        dateRange: "5月22日〜24日",
+        sessions: [
+          { label: "金曜 FP1", body: "5月22日 (金) 13:30〜14:30 ※現地時間・暫定" },
+          { label: "金曜 FP2", body: "5月22日 (金) 17:00〜18:00 ※現地時間・暫定" },
+          { label: "土曜 FP3", body: "5月23日 (土) 12:30〜13:30 ※現地時間・暫定" },
+          { label: "土曜 予選", body: "5月23日 (土) 16:00〜17:00 ※現地時間・暫定" },
+          { label: "日曜 決勝", body: "5月24日 (日) 14:00〜16:00 ※現地時間・暫定" }
+        ]
+      },
+      {
+        round: 8,
+        grandPrix: "Monaco Grand Prix",
+        country: "モナコ / モンテカルロ",
+        dateRange: "6月5日〜7日",
+        sessions: [
+          { label: "金曜 FP1", body: "6月5日 (金) 13:30〜14:30 ※現地時間・暫定" },
+          { label: "金曜 FP2", body: "6月5日 (金) 17:00〜18:00 ※現地時間・暫定" },
+          { label: "土曜 FP3", body: "6月6日 (土) 12:30〜13:30 ※現地時間・暫定" },
+          { label: "土曜 予選", body: "6月6日 (土) 16:00〜17:00 ※現地時間・暫定" },
+          { label: "日曜 決勝", body: "6月7日 (日) 15:00〜17:00 ※現地時間・暫定" }
+        ]
+      },
+      {
+        round: 9,
+        grandPrix: "Spanish Grand Prix (Barcelona)",
+        country: "スペイン / バルセロナ",
+        dateRange: "6月12日〜14日",
+        sessions: [
+          { label: "金曜 FP1", body: "6月12日 (金) 13:30〜14:30 ※現地時間・暫定" },
+          { label: "金曜 FP2", body: "6月12日 (金) 17:00〜18:00 ※現地時間・暫定" },
+          { label: "土曜 FP3", body: "6月13日 (土) 12:30〜13:30 ※現地時間・暫定" },
+          { label: "土曜 予選", body: "6月13日 (土) 16:00〜17:00 ※現地時間・暫定" },
+          { label: "日曜 決勝", body: "6月14日 (日) 15:00〜17:00 ※現地時間・暫定" }
+        ]
+      },
+      {
+        round: 10,
+        grandPrix: "Austrian Grand Prix",
+        country: "オーストリア / シュピールベルク",
+        dateRange: "6月26日〜28日",
+        sessions: [
+          { label: "金曜 FP1", body: "6月26日 (金) 13:30〜14:30 ※現地時間・暫定" },
+          { label: "金曜 FP2", body: "6月26日 (金) 17:00〜18:00 ※現地時間・暫定" },
+          { label: "土曜 FP3", body: "6月27日 (土) 12:30〜13:30 ※現地時間・暫定" },
+          { label: "土曜 予選", body: "6月27日 (土) 16:00〜17:00 ※現地時間・暫定" },
+          { label: "日曜 決勝", body: "6月28日 (日) 15:00〜17:00 ※現地時間・暫定" }
+        ]
+      },
+      {
+        round: 11,
+        grandPrix: "British Grand Prix",
+        country: "イギリス / シルバーストン",
+        dateRange: "7月3日〜5日",
+        sessions: [
+          { label: "金曜 FP1", body: "7月3日 (金) 12:30〜13:30 ※現地時間・暫定" },
+          { label: "金曜 FP2", body: "7月3日 (金) 16:00〜17:00 ※現地時間・暫定" },
+          { label: "土曜 FP3", body: "7月4日 (土) 11:30〜12:30 ※現地時間・暫定" },
+          { label: "土曜 予選", body: "7月4日 (土) 15:00〜16:00 ※現地時間・暫定" },
+          { label: "日曜 決勝", body: "7月5日 (日) 15:00〜17:00 ※現地時間・暫定" }
+        ]
+      },
+      {
+        round: 12,
+        grandPrix: "Belgian Grand Prix",
+        country: "ベルギー / スパ",
+        dateRange: "7月17日〜19日",
+        sessions: [
+          { label: "金曜 FP1", body: "7月17日 (金) 12:30〜13:30 ※現地時間・暫定" },
+          { label: "金曜 FP2", body: "7月17日 (金) 16:00〜17:00 ※現地時間・暫定" },
+          { label: "土曜 FP3", body: "7月18日 (土) 11:30〜12:30 ※現地時間・暫定" },
+          { label: "土曜 予選", body: "7月18日 (土) 15:00〜16:00 ※現地時間・暫定" },
+          { label: "日曜 決勝", body: "7月19日 (日) 15:00〜17:00 ※現地時間・暫定" }
+        ]
+      },
+      {
+        round: 13,
+        grandPrix: "Hungarian Grand Prix",
+        country: "ハンガリー / ハンガロリンク",
+        dateRange: "7月24日〜26日",
+        sessions: [
+          { label: "金曜 FP1", body: "7月24日 (金) 12:30〜13:30 ※現地時間・暫定" },
+          { label: "金曜 FP2", body: "7月24日 (金) 16:00〜17:00 ※現地時間・暫定" },
+          { label: "土曜 FP3", body: "7月25日 (土) 11:30〜12:30 ※現地時間・暫定" },
+          { label: "土曜 予選", body: "7月25日 (土) 15:00〜16:00 ※現地時間・暫定" },
+          { label: "日曜 決勝", body: "7月26日 (日) 15:00〜17:00 ※現地時間・暫定" }
+        ]
+      },
+      {
+        round: 14,
+        grandPrix: "Dutch Grand Prix",
+        country: "オランダ / ザントフォールト",
+        dateRange: "8月21日〜23日",
+        sessions: [
+          { label: "金曜 FP1", body: "8月21日 (金) 12:30〜13:30 ※現地時間・暫定" },
+          { label: "金曜 FP2", body: "8月21日 (金) 16:00〜17:00 ※現地時間・暫定" },
+          { label: "土曜 FP3", body: "8月22日 (土) 11:30〜12:30 ※現地時間・暫定" },
+          { label: "土曜 予選", body: "8月22日 (土) 15:00〜16:00 ※現地時間・暫定" },
+          { label: "日曜 決勝", body: "8月23日 (日) 15:00〜17:00 ※現地時間・暫定" }
+        ]
+      },
+      {
+        round: 15,
+        grandPrix: "Italian Grand Prix (Monza)",
+        country: "イタリア / モンツァ",
+        dateRange: "9月4日〜6日",
+        sessions: [
+          { label: "金曜 FP1", body: "9月4日 (金) 12:30〜13:30 ※現地時間・暫定" },
+          { label: "金曜 FP2", body: "9月4日 (金) 16:00〜17:00 ※現地時間・暫定" },
+          { label: "土曜 FP3", body: "9月5日 (土) 11:30〜12:30 ※現地時間・暫定" },
+          { label: "土曜 予選", body: "9月5日 (土) 15:00〜16:00 ※現地時間・暫定" },
+          { label: "日曜 決勝", body: "9月6日 (日) 15:00〜17:00 ※現地時間・暫定" }
+        ]
+      },
+      {
+        round: 16,
+        grandPrix: "Spanish Grand Prix (Madrid)",
+        country: "スペイン / マドリード",
+        dateRange: "9月11日〜13日",
+        sessions: [
+          { label: "金曜 FP1", body: "9月11日 (金) 12:30〜13:30 ※現地時間・暫定" },
+          { label: "金曜 FP2", body: "9月11日 (金) 16:00〜17:00 ※現地時間・暫定" },
+          { label: "土曜 FP3", body: "9月12日 (土) 11:30〜12:30 ※現地時間・暫定" },
+          { label: "土曜 予選", body: "9月12日 (土) 15:00〜16:00 ※現地時間・暫定" },
+          { label: "日曜 決勝", body: "9月13日 (日) 15:00〜17:00 ※現地時間・暫定" }
+        ]
+      },
+      {
+        round: 17,
+        grandPrix: "Azerbaijan Grand Prix",
+        country: "アゼルバイジャン / バクー",
+        dateRange: "9月24日〜26日",
+        sessions: [
+          { label: "木曜 or 金曜", body: "週末序盤にプラクティス（フォーマット次第） ※暫定" },
+          { label: "スプリント/予選", body: "詳細フォーマットは後日決定 ※暫定" },
+          { label: "日曜 決勝", body: "9月26日 前後 日中〜夕方 ※暫定" }
+        ]
+      },
+      {
+        round: 18,
+        grandPrix: "Singapore Grand Prix",
+        country: "シンガポール",
+        dateRange: "10月9日〜11日",
+        sessions: [
+          { label: "金曜 FP1", body: "10月9日 (金) 16:30〜17:30 ※現地時間・暫定" },
+          { label: "金曜 FP2", body: "10月9日 (金) 20:00〜21:00 ※現地時間・暫定" },
+          { label: "土曜 FP3", body: "10月10日 (土) 17:30〜18:30 ※現地時間・暫定" },
+          { label: "土曜 予選", body: "10月10日 (土) 21:00〜22:00 ※現地時間・暫定" },
+          { label: "日曜 決勝", body: "10月11日 (日) 20:00〜22:00 ※現地時間・暫定" }
+        ]
+      },
+      {
+        round: 19,
+        grandPrix: "United States Grand Prix (Austin)",
+        country: "アメリカ / オースティン",
+        dateRange: "10月23日〜25日",
+        sessions: [
+          { label: "金曜 FP1", body: "10月23日 (金) 13:30〜14:30 ※現地時間・暫定" },
+          { label: "金曜 FP2", body: "10月23日 (金) 17:00〜18:00 ※現地時間・暫定" },
+          { label: "土曜 FP3", body: "10月24日 (土) 12:30〜13:30 ※現地時間・暫定" },
+          { label: "土曜 予選", body: "10月24日 (土) 16:00〜17:00 ※現地時間・暫定" },
+          { label: "日曜 決勝", body: "10月25日 (日) 14:00〜16:00 ※現地時間・暫定" }
+        ]
+      },
+      {
+        round: 20,
+        grandPrix: "Mexico City Grand Prix",
+        country: "メキシコ / メキシコシティ",
+        dateRange: "10月30日〜11月1日",
+        sessions: [
+          { label: "金曜 FP1", body: "10月30日 (金) 12:30〜13:30 ※現地時間・暫定" },
+          { label: "金曜 FP2", body: "10月30日 (金) 16:00〜17:00 ※現地時間・暫定" },
+          { label: "土曜 FP3", body: "10月31日 (土) 11:30〜12:30 ※現地時間・暫定" },
+          { label: "土曜 予選", body: "10月31日 (土) 15:00〜16:00 ※現地時間・暫定" },
+          { label: "日曜 決勝", body: "11月1日 (日) 14:00〜16:00 ※現地時間・暫定" }
+        ]
+      },
+      {
+        round: 21,
+        grandPrix: "São Paulo Grand Prix",
+        country: "ブラジル / サンパウロ",
+        dateRange: "11月6日〜8日",
+        sessions: [
+          { label: "金曜", body: "プラクティス / スプリント関連セッションなど ※暫定" },
+          { label: "土曜", body: "予選またはスプリント等、フォーマットは後日発表 ※暫定" },
+          { label: "日曜 決勝", body: "11月8日 (日) 午後帯 ※現地時間・暫定" }
+        ]
+      },
+      {
+        round: 22,
+        grandPrix: "Las Vegas Grand Prix",
+        country: "アメリカ / ラスベガス",
+        dateRange: "11月19日〜21日",
+        sessions: [
+          { label: "木曜 ナイトセッション", body: "11月19日 夜間 FP1 相当 ※現地時間・暫定" },
+          { label: "金曜 ナイトセッション", body: "11月20日 夜間 予選 / スプリント 等 ※暫定" },
+          { label: "土曜 決勝", body: "11月21日 (土) 夜間決勝 ※現地時間・暫定" }
+        ]
+      },
+      {
+        round: 23,
+        grandPrix: "Qatar Grand Prix",
+        country: "カタール / ロサイル",
+        dateRange: "11月27日〜29日",
+        sessions: [
+          { label: "金曜 ナイトFP", body: "11月27日 (金) 夜間プラクティス ※現地時間・暫定" },
+          { label: "土曜", body: "予選 / スプリント 等、夜間セッション中心 ※暫定" },
+          { label: "日曜 決勝", body: "11月29日 (日) 18:00〜20:00 前後 ※現地時間・暫定" }
+        ]
+      },
+      {
+        round: 24,
+        grandPrix: "Abu Dhabi Grand Prix",
+        country: "アラブ首長国連邦 / アブダビ",
+        dateRange: "12月4日〜6日",
+        sessions: [
+          { label: "金曜 FP1", body: "12月4日 (金) 14:30〜15:30 ※現地時間・暫定" },
+          { label: "金曜 FP2", body: "12月4日 (金) 18:00〜19:00 ※現地時間・暫定" },
+          { label: "土曜 FP3", body: "12月5日 (土) 15:30〜16:30 ※現地時間・暫定" },
+          { label: "土曜 予選", body: "12月5日 (土) 19:00〜20:00 ※現地時間・暫定" },
+          { label: "日曜 決勝", body: "12月6日 (日) 17:00〜19:00 ※現地時間・暫定" }
+        ]
+      }
+    ];
+
+    // 週末のセッション構成（共通イメージ）
+    const genericWeekendSessions = [
+      {
+        label: "金曜",
+        body: "フリー走行 / プラクティスセッション（またはスプリント用プラクティス）"
+      },
+      {
+        label: "土曜",
+        body: "フリー走行またはスプリント＋予選など、フォーマットに応じた公式セッション"
+      },
+      {
+        label: "日曜",
+        body: "決勝レース（グランプリ本戦）"
+      }
+    ];
+
+    // 開幕戦の結果をもとにしたイメージ的なランキング例
+    const driversSample = [
+      { position: 1, name: "George Russell", team: "Mercedes", points: 25 },
+      { position: 2, name: "Andrea Kimi Antonelli", team: "Mercedes", points: 18 },
+      { position: 3, name: "Charles Leclerc", team: "Ferrari", points: 15 }
+      // 実際には全ドライバー分のデータが存在しますが、ここではサンプルとして上位のみ表示
+    ];
+
+    const constructorsSample = [
+      { position: 1, name: "Mercedes", points: 43 },
+      { position: 2, name: "Ferrari", points: 15 }
+      // 同様に、他チームは省略したサンプルです
+    ];
+
+    let selectedScheduleRow = null;
+
+    function showRaceDetail(race, rowElement) {
+      const detailRoot = document.getElementById("race-detail");
+      if (!detailRoot) return;
+
+      const titleEl = document.getElementById("race-detail-title");
+      const locationEl = document.getElementById("race-detail-location");
+      const dateEl = document.getElementById("race-detail-date");
+      const sessionsEl = document.getElementById("race-detail-sessions");
+
+      titleEl.textContent = race.grandPrix;
+      locationEl.textContent = race.country;
+      dateEl.textContent = race.dateRange;
+
+      sessionsEl.innerHTML = "";
+
+      const sessions = Array.isArray(race.sessions) && race.sessions.length > 0
+        ? race.sessions
+        : genericWeekendSessions;
+
+      sessions.forEach(session => {
+        const item = document.createElement("div");
+        item.className = "race-detail-session";
+
+        const label = document.createElement("div");
+        label.className = "race-detail-session-label";
+        label.textContent = session.label;
+
+        const body = document.createElement("div");
+        body.className = "race-detail-session-body";
+        body.textContent = session.body;
+
+        item.appendChild(label);
+        item.appendChild(body);
+        sessionsEl.appendChild(item);
+      });
+
+      const scheduleTableWrap = document.getElementById("schedule-table-wrap");
+      const scheduleFilterRow = document.querySelector("#schedule-section .filter-row");
+      const scheduleFootnote = document.querySelector("#schedule-section .footnote");
+      const backButton = document.getElementById("race-detail-back");
+
+      detailRoot.classList.remove("hidden");
+      scheduleTableWrap.classList.add("hidden");
+      if (scheduleFilterRow) scheduleFilterRow.classList.add("hidden");
+      if (scheduleFootnote) scheduleFootnote.classList.add("hidden");
+      if (backButton) backButton.classList.remove("hidden");
+
+      if (selectedScheduleRow && selectedScheduleRow !== rowElement) {
+        selectedScheduleRow.classList.remove("schedule-row-selected");
+      }
+      if (rowElement) {
+        rowElement.classList.add("schedule-row-selected");
+        selectedScheduleRow = rowElement;
+      }
+
+      // 疑似的なページ遷移感を出すため、ハッシュを更新してトップへスクロール
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      try {
+        if (race && typeof race.round === "number") {
+          location.hash = `round-${race.round}`;
+        }
+      } catch (_) {
+        // ハッシュ更新に失敗してもアプリの動作には影響しない
+      }
+    }
+
+    function setupRaceDetailBack() {
+      const backButton = document.getElementById("race-detail-back");
+      if (!backButton) return;
+
+      backButton.addEventListener("click", () => {
+        const detailRoot = document.getElementById("race-detail");
+        const scheduleTableWrap = document.getElementById("schedule-table-wrap");
+        const scheduleFilterRow = document.querySelector("#schedule-section .filter-row");
+        const scheduleFootnote = document.querySelector("#schedule-section .footnote");
+
+        if (detailRoot) detailRoot.classList.add("hidden");
+        if (scheduleTableWrap) scheduleTableWrap.classList.remove("hidden");
+        if (scheduleFilterRow) scheduleFilterRow.classList.remove("hidden");
+        if (scheduleFootnote) scheduleFootnote.classList.remove("hidden");
+        backButton.classList.add("hidden");
+
+        if (selectedScheduleRow) {
+          selectedScheduleRow.classList.remove("schedule-row-selected");
+          selectedScheduleRow = null;
+        }
+
+        // 一覧に戻ったのでハッシュをクリア
+        try {
+          if (location.hash && location.hash.startsWith("#round-")) {
+            history.replaceState(null, "", location.pathname + location.search);
+          }
+        } catch (_) {
+          // 失敗しても無視
+        }
+      });
+    }
+
+    // --- レンダリング処理 -----------------------------------------------
+    function renderSchedule() {
+      const tbody = document.getElementById("schedule-body");
+      tbody.innerHTML = "";
+      races2026.forEach(race => {
+        const tr = document.createElement("tr");
+
+        const tdRound = document.createElement("td");
+        tdRound.textContent = race.round.toString().padStart(2, "0");
+        tdRound.style.fontVariantNumeric = "tabular-nums";
+
+        const tdName = document.createElement("td");
+        const nameDiv = document.createElement("div");
+        nameDiv.className = "gp-name";
+        nameDiv.textContent = race.grandPrix;
+        const chip = document.createElement("span");
+        chip.className = "chip accent";
+        chip.textContent = `Round ${race.round}`;
+        tdName.appendChild(nameDiv);
+        tdName.appendChild(chip);
+
+        const tdCountry = document.createElement("td");
+        tdCountry.className = "country";
+        tdCountry.textContent = race.country;
+
+        const tdDate = document.createElement("td");
+        tdDate.textContent = race.dateRange;
+
+        tr.appendChild(tdRound);
+        tr.appendChild(tdName);
+        tr.appendChild(tdCountry);
+        tr.appendChild(tdDate);
+
+        tr.addEventListener("click", () => {
+          showRaceDetail(race, tr);
+        });
+
+        tbody.appendChild(tr);
+      });
+
+      // 初期表示時は一覧ビューのまま（詳細は表示しない）
+
+      const countEl = document.getElementById("race-count");
+      if (countEl) countEl.textContent = races2026.length.toString();
+    }
+
+    function renderDrivers() {
+      const tbody = document.getElementById("drivers-body");
+      tbody.innerHTML = "";
+      driversSample.forEach(driver => {
+        const tr = document.createElement("tr");
+
+        const tdPos = document.createElement("td");
+        tdPos.textContent = driver.position;
+        tdPos.style.fontVariantNumeric = "tabular-nums";
+
+        const tdName = document.createElement("td");
+        tdName.textContent = driver.name;
+
+        const tdTeam = document.createElement("td");
+        tdTeam.textContent = driver.team;
+
+        const tdPts = document.createElement("td");
+        tdPts.textContent = driver.points;
+        tdPts.style.fontVariantNumeric = "tabular-nums";
+
+        tr.appendChild(tdPos);
+        tr.appendChild(tdName);
+        tr.appendChild(tdTeam);
+        tr.appendChild(tdPts);
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderConstructors() {
+      const tbody = document.getElementById("constructors-body");
+      tbody.innerHTML = "";
+      constructorsSample.forEach(team => {
+        const tr = document.createElement("tr");
+
+        const tdPos = document.createElement("td");
+        tdPos.textContent = team.position;
+        tdPos.style.fontVariantNumeric = "tabular-nums";
+
+        const tdName = document.createElement("td");
+        tdName.textContent = team.name;
+
+        const tdPts = document.createElement("td");
+        tdPts.textContent = team.points;
+        tdPts.style.fontVariantNumeric = "tabular-nums";
+
+        tr.appendChild(tdPos);
+        tr.appendChild(tdName);
+        tr.appendChild(tdPts);
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    // --- タブとセレクトの挙動 -------------------------------------------
+    function setupTabs() {
+      const tabs = document.querySelectorAll(".tab");
+      const scheduleSection = document.getElementById("schedule-section");
+      const standingsSection = document.getElementById("standings-section");
+
+      tabs.forEach(tab => {
+        tab.addEventListener("click", () => {
+          tabs.forEach(t => t.classList.remove("active"));
+          tab.classList.add("active");
+
+          const target = tab.getAttribute("data-target");
+          if (target === "schedule") {
+            scheduleSection.classList.remove("hidden");
+            standingsSection.classList.add("hidden");
+          } else {
+            scheduleSection.classList.add("hidden");
+            standingsSection.classList.remove("hidden");
+          }
+        });
+      });
+    }
+
+    function setupStandingsSwitcher() {
+      const select = document.getElementById("standings-type");
+      const label = document.getElementById("standings-type-label");
+      const driversWrap = document.getElementById("drivers-table-wrap");
+      const constrWrap = document.getElementById("constructors-table-wrap");
+
+      select.addEventListener("change", () => {
+        const value = select.value;
+        if (value === "drivers") {
+          label.textContent = "ドライバー";
+          driversWrap.classList.remove("hidden");
+          constrWrap.classList.add("hidden");
+        } else {
+          label.textContent = "コンストラクター";
+          driversWrap.classList.add("hidden");
+          constrWrap.classList.remove("hidden");
+        }
+      });
+    }
+
+    // --- 初期化 ---------------------------------------------------------
+    renderSchedule();
+    renderDrivers();
+    renderConstructors();
+    setupTabs();
+    setupStandingsSwitcher();
+    setupRaceDetailBack();
+  </script>
+</body>
+</html>
